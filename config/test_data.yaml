@@ -1,0 +1,30 @@
+# 测试数据池 - 支持环境隔离与加密占位
+environments:
+  staging:
+    base_url: "http://bkuser.cwoa-test.com/"
+  prod:
+    base_url: "https://demo.playwright.dev"
+
+# TodoMVC 演示数据
+todos:
+  task1: "买菜"
+  task2: "写代码"
+  task3: "运动健身"
+  task4: "阅读书籍"
+
+users:
+  admin:
+    username: "admin"
+    password: "BiNGxVVh8xUst8i5Xz+l37/+sIBX8Eq6w8eJFjNC2eybwN7rENPSyMKsHZKL2j0GOP8jxnGCQ3QoQUFzONmIsbUv3nDyES/PalES1qTlg71mnuTrHI11xSiKXMLdd4i4JokT2RMP6R/vhR+Fl5lQcoFyRXCerj1FdkiaKFPGtmrTZDe0pvHjs3Rm7tMXDboG1vK9UVsEzEyf1KMqHlyi0qBvLxDZBDpUcFyuodD0Wwfdz46NHS8HwEe4ar/YHt0DQyoD6Ae5dvyzZPKLTOeLn+T9Iwd2ur6jn1dRz/Q7dZgEAAPLEt7MCZlf/PlpIZkZGsj2msHCzd2oU1nhI8ROOQ=="  # 实际项目应使用加密存储
+    role: "超级管理员"
+  invalid_user:
+    username: "wrong_user"
+    password: "wrong_pass"
+    role: "无效用户"
+
+expected_texts:
+  login_success: "欢迎"
+  login_error: "用户名或密码错误"
+  todo_placeholder: "What needs to be done?"
+  items_left: "items left"
+  clear_completed: "Clear completed"

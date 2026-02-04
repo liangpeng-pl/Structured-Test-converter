@@ -1,0 +1,15 @@
+﻿用例ID,用例名称,前置条件,步骤序号,操作ID,目标元素ID,数据引用,预期结果ID,后置动作,优先级
+TC_TODO_01,添加单个待办任务,无,1,navigate.to,,https://demo.playwright.dev/todomvc,,clear_all,high
+TC_TODO_01,添加单个待办任务,无,2,wait.for,todo.input.new,3000,,,high
+TC_TODO_01,添加单个待办任务,无,3,input.press,todo.input.new,todos.task1,,,high
+TC_TODO_01,添加单个待办任务,无,4,assert.visible,todo.item.text,,,,high
+TC_TODO_01,添加单个待办任务,无,5,assert.contain,todo.count.text,items left,,,high
+TC_TODO_02,添加多个待办任务,无,1,navigate.to,,https://demo.playwright.dev/todomvc,,clear_all,high
+TC_TODO_02,添加多个待办任务,无,2,wait.for,todo.input.new,3000,,,high
+TC_TODO_02,添加多个待办任务,无,3,input.press,todo.input.new,todos.task1,,,high
+TC_TODO_02,添加多个待办任务,无,4,input.press,todo.input.new,todos.task2,,,high
+TC_TODO_02,添加多个待办任务,无,5,input.press,todo.input.new,todos.task3,,,high
+TC_TODO_02,添加多个待办任务,无,6,assert.count,todo.item.text,3,,,high
+TC_TODO_03,验证输入框占位符,无,1,navigate.to,,https://demo.playwright.dev/todomvc,,,medium
+TC_TODO_03,验证输入框占位符,无,2,wait.for,todo.input.new,3000,,,medium
+TC_TODO_03,验证输入框占位符,无,3,assert.visible,todo.input.new,,,,medium

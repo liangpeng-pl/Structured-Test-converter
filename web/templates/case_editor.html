@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用例编辑器 - 结构化测试用例转换器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>[x-cloak]{display:none!important;}</style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <nav class="bg-indigo-700 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-edit text-2xl mr-3"></i>
+                    <span class="font-bold text-xl">用例编辑器</span>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="/" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-white/20">首页</a>
+                    <a href="/editor" class="px-3 py-2 rounded-md text-sm font-medium bg-white/20">用例编辑器</a>
+                    <a href="/compare" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-white/20">对比转换</a>
+                    <a href="/assets" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-white/20">资产管理</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <main class="max-w-5xl mx-auto px-4 py-8" x-data="caseEditorApp()" x-init="init()">
+        <h1 class="text-3xl font-bold text-gray-900 mb-6 flex items-center">
+            <i class="fas fa-edit mr-3 text-indigo-600"></i>用例可视化编辑
+        </h1>
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <form @submit.prevent>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-1">用例ID <span class="text-red-500">*</span></label>
+                        <input type="text" class="w-full border rounded px-3 py-2" x-model="caseForm.case_id" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-1">用例名称 <span class="text-red-500">*</span></label>
+                        <input type="text" class="w-full border rounded px-3 py-2" x-model="caseForm.case_name" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-1">前置条件</label>
+                        <input type="text" class="w-full border rounded px-3 py-2" x-model="caseForm.precondition">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-1">后置动作</label>
+                        <input type="text" class="w-full border rounded px-3 py-2" x-model="caseForm.post_action">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-1">优先级</label>
+                        <select class="w-full border rounded px-3 py-2" x-model="caseForm.priority">
+                            <option value="high">高</option>
+                            <option value="medium">中</option>
+                            <option value="low">低</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <div class="flex items-center mb-4">
+                <h2 class="text-lg font-semibold text-gray-900 flex-1">
+                    <i class="fas fa-list-ol mr-2 text-indigo-600"></i>测试步骤
+                </h2>
+                <button @click="addStep()" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition flex items-center">
+                    <i class="fas fa-plus mr-2"></i>添加步骤
+                </button>
+            </div>
+            <template x-for="(step, idx) in caseForm.steps" :key="idx">
+                <div class="grid grid-cols-1 md:grid-cols-6 gap-4 mb-3 items-end border-b pb-3">
+                    <div>
+                        <label class="block text-gray-600 text-xs mb-1">步骤序号</label>
+                        <input type="number" class="w-full border rounded px-2 py-1" x-model.number="step.step_no" min="1">
+                    </div>
+                    <div>
+                        <label class="block text-gray-600 text-xs mb-1">操作ID <span class="text-red-500">*</span></label>
+                        <select class="w-full border rounded px-2 py-1" x-model="step.action_id" @change="onActionChange(idx)">
+                            <option value="">请选择</option>
+                            <template x-for="action in actions" :key="action.action_id">
+                                <option :value="action.action_id" x-text="action.desc + ' (' + action.action_id + ')'"></option>
+                            </template>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-600 text-xs mb-1">目标元素ID <span class="text-red-500">*</span></label>
+                        <select class="w-full border rounded px-2 py-1" x-model="step.element_id">
+                            <option value="">请选择</option>
+                            <template x-for="elem in filteredElements(step.action_id)" :key="elem.semantic_id">
+                                <option :value="elem.semantic_id" x-text="elem.semantic_id + ' - ' + elem.business_name"></option>
+                            </template>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-600 text-xs mb-1">数据引用</label>
+                        <input type="text" class="w-full border rounded px-2 py-1" x-model="step.data_ref" list="dataRefList">
+                        <datalist id="dataRefList">
+                            <template x-for="d in dataRefs" :key="d.path">
+                                <option :value="d.path" x-text="d.path + (d.value ? ' ('+d.value+')' : '')"></option>
+                            </template>
+                        </datalist>
+                    </div>
+                    <div>
+                        <label class="block text-gray-600 text-xs mb-1">预期结果ID</label>
+                        <input type="text" class="w-full border rounded px-2 py-1" x-model="step.expected">
+                    </div>
+                    <div class="flex items-center mt-5 md:mt-0">
+                        <button @click="removeStep(idx)" class="text-red-500 hover:text-red-700" title="删除步骤">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </template>
+        </div>
+        <div class="flex flex-wrap gap-4 mb-8">
+            <button @click="validateCase()" class="px-6 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition flex items-center">
+                <i class="fas fa-check-circle mr-2"></i>校验用例
+            </button>
+            <button @click="exportCase('excel')" class="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition flex items-center">
+                <i class="fas fa-file-excel mr-2"></i>导出Excel
+            </button>
+            <button @click="exportCase('playwright')" class="px-6 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 transition flex items-center">
+                <i class="fas fa-file-code mr-2"></i>导出Playwright脚本
+            </button>
+        </div>
+        <template x-if="validateResult">
+            <div class="bg-gray-100 rounded p-4 mb-8">
+                <div class="font-bold mb-2 text-gray-700">校验结果：</div>
+                <template x-if="validateResult.valid">
+                    <div class="text-green-600 font-semibold flex items-center"><i class="fas fa-check-circle mr-2"></i>用例校验通过</div>
+                </template>
+                <template x-if="!validateResult.valid">
+                    <div class="text-red-600 font-semibold flex items-center"><i class="fas fa-times-circle mr-2"></i>用例校验未通过</div>
+                </template>
+                <template x-if="validateResult.errors.length">
+                    <ul class="text-red-500 text-sm list-disc ml-6 mt-2">
+                        <template x-for="err in validateResult.errors" :key="err">
+                            <li x-text="err"></li>
+                        </template>
+                    </ul>
+                </template>
+                <template x-if="validateResult.warnings.length">
+                    <ul class="text-yellow-600 text-sm list-disc ml-6 mt-2">
+                        <template x-for="warn in validateResult.warnings" :key="warn">
+                            <li x-text="warn"></li>
+                        </template>
+                    </ul>
+                </template>
+            </div>
+        </template>
+    </main>
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-gray-400">
+                结构化测试用例转换器 v1.0 | 
+                <a href="/docs" class="text-blue-400 hover:text-blue-300">API文档</a>
+            </p>
+        </div>
+    </footer>
+    <script>
+    function caseEditorApp() {
+        return {
+            actions: [],
+            elements: [],
+            dataRefs: [],
+            caseForm: {
+                case_id: '',
+                case_name: '',
+                precondition: '',
+                post_action: '',
+                priority: 'medium',
+                steps: []
+            },
+            validateResult: null,
+            async init() {
+                await this.loadAssets();
+                this.addStep();
+            },
+            async loadAssets() {
+                // 加载操作
+                const actRes = await fetch('/api/assets/actions');
+                const actData = await actRes.json();
+                this.actions = actData.actions || [];
+                // 加载元素
+                const elemRes = await fetch('/api/assets/elements');
+                const elemData = await elemRes.json();
+                this.elements = elemData.elements || [];
+                // 加载数据引用
+                const dataRes = await fetch('/api/assets/test-data');
+                const dataData = await dataRes.json();
+                this.dataRefs = dataData.data_paths || [];
+            },
+            addStep() {
+                this.caseForm.steps.push({
+                    step_no: this.caseForm.steps.length + 1,
+                    action_id: '',
+                    element_id: '',
+                    data_ref: '',
+                    expected: ''
+                });
+            },
+            removeStep(idx) {
+                this.caseForm.steps.splice(idx, 1);
+                // 步骤序号自动调整
+                this.caseForm.steps.forEach((s, i) => s.step_no = i + 1);
+            },
+            filteredElements(action_id) {
+                if (!action_id) return this.elements;
+                // 根据操作兼容类型过滤元素
+                const action = this.actions.find(a => a.action_id === action_id);
+                if (!action || !action.compatible_types) return this.elements;
+                if (action.compatible_types.includes('*')) return this.elements;
+                return this.elements.filter(e => action.compatible_types.includes(e.type));
+            },
+            onActionChange(idx) {
+                // 操作变更时，自动清空不兼容的元素选择
+                const step = this.caseForm.steps[idx];
+                const validElems = this.filteredElements(step.action_id);
+                if (!validElems.find(e => e.semantic_id === step.element_id)) {
+                    step.element_id = '';
+                }
+            },
+            async validateCase() {
+                const payload = {
+                    cases: [{
+                        ...this.caseForm,
+                        steps: this.caseForm.steps
+                    }]
+                };
+                const res = await fetch('/api/cases/validate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                this.validateResult = await res.json();
+            },
+            async exportCase(format) {
+                const payload = {
+                    cases: [{
+                        ...this.caseForm,
+                        steps: this.caseForm.steps
+                    }],
+                    output_format: format
+                };
+                const res = await fetch('/api/cases/generate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success && data.files && data.files.length) {
+                    // 直接下载第一个文件
+                    window.location.href = data.files[0].path;
+                } else {
+                    alert('导出失败，请检查用例内容！');
+                }
+            }
+        }
+    }
+    </script>
+</body>
+</html>

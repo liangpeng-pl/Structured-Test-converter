@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>资产管理 - 结构化测试用例转换器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>[x-cloak]{display:none!important;}</style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <nav class="bg-green-700 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-database text-2xl mr-3"></i>
+                    <span class="font-bold text-xl">资产管理</span>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="/" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-white/20">首页</a>
+                    <a href="/editor" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-white/20">用例编辑器</a>
+                    <a href="/compare" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-white/20">对比转换</a>
+                    <a href="/assets" class="px-3 py-2 rounded-md text-sm font-medium bg-white/20">资产管理</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-8" x-data="assetsApp()" x-init="init()">
+        <h1 class="text-3xl font-bold text-gray-900 mb-6 flex items-center">
+            <i class="fas fa-database mr-3 text-green-600"></i>资产管理
+        </h1>
+
+        <!-- Tab切换 -->
+        <div class="bg-white rounded-xl shadow-md mb-8">
+            <div class="flex border-b">
+                <button @click="activeTab = 'elements'" 
+                        :class="activeTab === 'elements' ? 'border-b-2 border-green-600 text-green-600' : 'text-gray-500'"
+                        class="px-6 py-4 font-medium hover:text-green-600 transition flex items-center">
+                    <i class="fas fa-cube mr-2"></i>元素定位器
+                </button>
+                <button @click="activeTab = 'actions'" 
+                        :class="activeTab === 'actions' ? 'border-b-2 border-green-600 text-green-600' : 'text-gray-500'"
+                        class="px-6 py-4 font-medium hover:text-green-600 transition flex items-center">
+                    <i class="fas fa-play mr-2"></i>操作动作
+                </button>
+                <button @click="activeTab = 'data'" 
+                        :class="activeTab === 'data' ? 'border-b-2 border-green-600 text-green-600' : 'text-gray-500'"
+                        class="px-6 py-4 font-medium hover:text-green-600 transition flex items-center">
+                    <i class="fas fa-database mr-2"></i>测试数据
+                </button>
+            </div>
+
+            <!-- 元素定位器 -->
+            <div x-show="activeTab === 'elements'" class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold text-gray-800">页面元素定位器 (elements.yaml)</h2>
+                    <div class="text-sm text-gray-500">共 <span x-text="elements.length"></span> 个元素</div>
+                </div>
+                
+                <!-- 按页面分组 -->
+                <template x-for="page in pages" :key="page">
+                    <div class="mb-6">
+                        <h3 class="font-medium text-green-700 mb-3 flex items-center">
+                            <i class="fas fa-file-alt mr-2"></i><span x-text="page"></span>
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm border rounded-lg">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left">语义ID</th>
+                                        <th class="px-4 py-2 text-left">业务名称</th>
+                                        <th class="px-4 py-2 text-left">类型</th>
+                                        <th class="px-4 py-2 text-left">定位器</th>
+                                        <th class="px-4 py-2 text-left">标签</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template x-for="elem in elements.filter(e => e.page === page)" :key="elem.semantic_id">
+                                        <tr class="border-t hover:bg-gray-50">
+                                            <td class="px-4 py-2 font-mono text-blue-600" x-text="elem.semantic_id"></td>
+                                            <td class="px-4 py-2" x-text="elem.business_name"></td>
+                                            <td class="px-4 py-2">
+                                                <span class="px-2 py-1 bg-gray-100 rounded text-xs" x-text="elem.type"></span>
+                                            </td>
+                                            <td class="px-4 py-2 font-mono text-xs text-gray-600 max-w-xs truncate" 
+                                                :title="elem.locators?.join(', ')"
+                                                x-text="elem.locators?.[0] || '-'"></td>
+                                            <td class="px-4 py-2">
+                                                <template x-for="tag in (elem.tags || [])" :key="tag">
+                                                    <span class="px-2 py-1 bg-blue-50 text-blue-600 rounded text-xs mr-1" x-text="tag"></span>
+                                                </template>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- 操作动作 -->
+            <div x-show="activeTab === 'actions'" class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold text-gray-800">操作动作模板 (actions.yaml)</h2>
+                    <div class="text-sm text-gray-500">共 <span x-text="actions.length"></span> 个操作</div>
+                </div>
+                
+                <!-- 按类别分组 -->
+                <template x-for="category in actionCategories" :key="category">
+                    <div class="mb-6">
+                        <h3 class="font-medium text-purple-700 mb-3 flex items-center">
+                            <i class="fas fa-folder mr-2"></i><span x-text="category"></span>
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <template x-for="action in actions.filter(a => a.category === category)" :key="action.action_id">
+                                <div class="border rounded-lg p-4 hover:shadow-md transition">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="font-mono text-blue-600 font-medium" x-text="action.action_id"></span>
+                                        <div class="flex gap-1">
+                                            <template x-for="type in (action.compatible_types || ['*'])" :key="type">
+                                                <span class="px-2 py-1 bg-gray-100 rounded text-xs" x-text="type"></span>
+                                            </template>
+                                        </div>
+                                    </div>
+                                    <p class="text-gray-600 text-sm mb-2" x-text="action.desc"></p>
+                                    <div class="text-xs text-gray-400">
+                                        参数: <span class="font-mono" x-text="action.params?.join(', ') || '无'"></span>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- 测试数据 -->
+            <div x-show="activeTab === 'data'" class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold text-gray-800">测试数据池 (test_data.yaml)</h2>
+                    <div class="text-sm text-gray-500">共 <span x-text="dataRefs.length"></span> 个数据项</div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm border rounded-lg">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-2 text-left">数据路径</th>
+                                <th class="px-4 py-2 text-left">值</th>
+                                <th class="px-4 py-2 text-left">类型</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="item in dataRefs" :key="item.path">
+                                <tr class="border-t hover:bg-gray-50">
+                                    <td class="px-4 py-2 font-mono text-blue-600" x-text="item.path"></td>
+                                    <td class="px-4 py-2 text-gray-600 max-w-md truncate" :title="item.value" x-text="item.value"></td>
+                                    <td class="px-4 py-2">
+                                        <span class="px-2 py-1 bg-gray-100 rounded text-xs" x-text="item.type"></span>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-gray-400">结构化测试用例转换器 v1.0</p>
+        </div>
+    </footer>
+
+    <script>
+        function assetsApp() {
+            return {
+                activeTab: 'elements',
+                elements: [],
+                actions: [],
+                dataRefs: [],
+                pages: [],
+                actionCategories: [],
+
+                async init() {
+                    await Promise.all([
+                        this.loadElements(),
+                        this.loadActions(),
+                        this.loadData()
+                    ]);
+                },
+
+                async loadElements() {
+                    const res = await fetch('/api/assets/elements');
+                    const data = await res.json();
+                    this.elements = data.elements || [];
+                    this.pages = data.pages || [];
+                },
+
+                async loadActions() {
+                    const res = await fetch('/api/assets/actions');
+                    const data = await res.json();
+                    this.actions = data.actions || [];
+                    this.actionCategories = Object.keys(data.categories || {});
+                },
+
+                async loadData() {
+                    const res = await fetch('/api/assets/test-data');
+                    const data = await res.json();
+                    this.dataRefs = data.data_paths || [];
+                }
+            };
+        }
+    </script>
+</body>
+</html>

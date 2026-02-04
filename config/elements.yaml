@@ -1,0 +1,256 @@
+# 元素语义库 - 业务ID ↔ 技术定位器映射
+pages:
+  login_page:
+    url: "https://demo.playwright.dev/todomvc"
+    elements:
+      username_input:
+        semantic_id: "login.username.input"
+        business_name: "用户名输入框"
+        locators:
+          - "input#username"          # 首选：ID选择器
+          - "[name='username']"       # 备用1
+          - "text=用户名 >> input"    # 备用2：文本定位
+        type: "input"
+        tags: ["认证", "必填"]
+        visible_condition: "page.url().includes('/login')"
+      
+      password_input:
+        semantic_id: "login.password.input"
+        business_name: "密码输入框"
+        locators:
+          - "input#password"
+          - "[type='password']"
+        type: "input"
+        tags: ["认证", "敏感"]
+      
+      login_button:
+        semantic_id: "login.submit.btn"
+        business_name: "登录按钮"
+        locators:
+          - "button:has-text('登录')"
+          - "#login-btn"
+        type: "button"
+        tags: ["认证", "主操作"]
+      
+      error_message:
+        semantic_id: "login.error.text"
+        business_name: "错误提示文本"
+        locators:
+          - ".error-msg"
+          - "text=用户名或密码错误"
+        type: "text"
+        tags: ["反馈"]
+      
+      home_title:
+        semantic_id: "home.page.title"
+        business_name: "首页标题"
+        locators:
+          - "h1:has-text('欢迎')"
+        type: "text"
+        tags: ["验证"]
+  
+  # TodoMVC Demo Page - 实际可用的演示页面
+  todomvc_page:
+    url: "https://demo.playwright.dev/todomvc"
+    elements:
+      new_todo_input:
+        semantic_id: "todo.input.new"
+        business_name: "新任务输入框"
+        locators:
+          - ".new-todo"
+          - "input.new-todo"
+          - "[placeholder='What needs to be done?']"
+        type: "input"
+        tags: ["任务", "必填"]
+        visible_condition: "page.url().includes('todomvc')"
+      
+      todo_item:
+        semantic_id: "todo.item.text"
+        business_name: "任务列表项"
+        locators:
+          - ".todo-list li"
+          - ".view label"
+        type: "text"
+        tags: ["任务", "列表"]
+      
+      toggle_all:
+        semantic_id: "todo.toggle.all"
+        business_name: "全选按钮"
+        locators:
+          - ".toggle-all"
+          - "#toggle-all"
+        type: "checkbox"
+        tags: ["批量操作"]
+      
+      todo_count:
+        semantic_id: "todo.count.text"
+        business_name: "任务计数"
+        locators:
+          - ".todo-count"
+        type: "text"
+        tags: ["统计"]
+      
+      clear_completed:
+        semantic_id: "todo.clear.completed"
+        business_name: "清除已完成按钮"
+        locators:
+          - ".clear-completed"
+          - "button:has-text('Clear completed')"
+        type: "button"
+        tags: ["批量操作"]
+
+  # 蓝鲸权限中心 - BlueKing IAM System
+  blueking_iam:
+    url: "**/iam/**"
+    elements:
+      login_button:
+        semantic_id: "iam.login.button"
+        business_name: "权限中心登录按钮"
+        locators:
+          - "button:has-text('登录')"
+          - "[data-test='login-btn']"
+          - ".login-button"
+        type: "button"
+        tags: ["认证", "登录"]
+      
+      nav_permission_center:
+        semantic_id: "iam.nav.permission_center"
+        business_name: "权限中心导航"
+        locators:
+          - "text=权限中心"
+          - "[data-nav='permission-center']"
+          - "a:has-text('权限中心')"
+        type: "link"
+        tags: ["导航"]
+      
+      nav_management_space:
+        semantic_id: "iam.nav.management_space"
+        business_name: "管理空间导航"
+        locators:
+          - "text=管理空间"
+          - "[data-nav='management-space']"
+          - "a:has-text('管理空间')"
+        type: "link"
+        tags: ["导航", "管理"]
+      
+      nav_my_permissions:
+        semantic_id: "iam.nav.my_permissions"
+        business_name: "我的权限导航"
+        locators:
+          - "text=我的权限"
+          - "[data-nav='my-permissions']"
+          - "a:has-text('我的权限')"
+        type: "link"
+        tags: ["导航", "个人"]
+      
+      nav_user_groups:
+        semantic_id: "iam.nav.user_groups"
+        business_name: "用户组导航"
+        locators:
+          - "text=用户组"
+          - "[data-nav='user-groups']"
+          - "a:has-text('用户组')"
+        type: "link"
+        tags: ["导航", "用户组"]
+      
+      nav_platform_management:
+        semantic_id: "iam.nav.platform_management"
+        business_name: "平台管理导航"
+        locators:
+          - "text=平台管理"
+          - "[data-nav='platform-management']"
+          - "a:has-text('平台管理')"
+        type: "link"
+        tags: ["导航", "管理"]
+      
+      language_switcher:
+        semantic_id: "iam.ui.language_switcher"
+        business_name: "语言切换器"
+        locators:
+          - "[data-test='language-switcher']"
+          - ".language-switcher"
+          - "button:has-text('EN')"
+          - "button:has-text('中文')"
+        type: "button"
+        tags: ["国际化", "UI"]
+      
+      search_input:
+        semantic_id: "iam.common.search_input"
+        business_name: "搜索输入框"
+        locators:
+          - "input[placeholder*='搜索']"
+          - "[data-test='search-input']"
+          - ".search-input"
+        type: "input"
+        tags: ["搜索"]
+      
+      add_button:
+        semantic_id: "iam.common.add_button"
+        business_name: "添加按钮"
+        locators:
+          - "button:has-text('添加')"
+          - "[data-test='add-btn']"
+          - ".add-button"
+        type: "button"
+        tags: ["操作", "添加"]
+      
+      create_button:
+        semantic_id: "iam.common.create_button" 
+        business_name: "新建按钮"
+        locators:
+          - "button:has-text('新建')"
+          - "[data-test='create-btn']"
+          - ".create-button"
+        type: "button"
+        tags: ["操作", "创建"]
+      
+      delete_button:
+        semantic_id: "iam.common.delete_button"
+        business_name: "删除按钮"
+        locators:
+          - "button:has-text('删除')"
+          - "[data-test='delete-btn']"
+          - ".delete-button"
+        type: "button"
+        tags: ["操作", "删除"]
+      
+      edit_button:
+        semantic_id: "iam.common.edit_button"
+        business_name: "编辑按钮"
+        locators:
+          - "button:has-text('编辑')"
+          - "[data-test='edit-btn']"
+          - ".edit-button"
+        type: "button"
+        tags: ["操作", "编辑"]
+      
+      save_button:
+        semantic_id: "iam.common.save_button"
+        business_name: "保存按钮"
+        locators:
+          - "button:has-text('保存')"
+          - "[data-test='save-btn']"
+          - ".save-button"
+        type: "button"
+        tags: ["操作", "保存"]
+      
+      confirm_button:
+        semantic_id: "iam.common.confirm_button"
+        business_name: "确认按钮"
+        locators:
+          - "button:has-text('确认')"
+          - "button:has-text('确定')"
+          - "[data-test='confirm-btn']"
+          - ".confirm-button"
+        type: "button"
+        tags: ["操作", "确认"]
+      
+      cancel_button:
+        semantic_id: "iam.common.cancel_button"
+        business_name: "取消按钮"
+        locators:
+          - "button:has-text('取消')"
+          - "[data-test='cancel-btn']"
+          - ".cancel-button"
+        type: "button"
+        tags: ["操作", "取消"]

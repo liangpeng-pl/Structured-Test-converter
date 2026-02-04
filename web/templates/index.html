@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>结构化测试用例转换器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        [x-cloak] { display: none !important; }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 导航栏 -->
+    <nav class="gradient-bg text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-robot text-2xl mr-3"></i>
+                    <span class="font-bold text-xl">结构化测试用例转换器</span>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="/" class="px-3 py-2 rounded-md text-sm font-medium bg-white/20 hover:bg-white/30">首页</a>
+                    <a href="/editor" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-white/20">用例编辑器</a>
+                    <a href="/compare" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-white/20">对比转换</a>
+                    <a href="/assets" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-white/20">资产管理</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" x-data="homeApp()">
+        <!-- 欢迎区域 -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-900 mb-4">
+                🤖 智能测试用例管理平台
+            </h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                将Excel/CSV测试用例自动转换为Playwright自动化脚本，支持AI智能转换、可视化编辑、差异对比
+            </p>
+        </div>
+
+        <!-- 功能卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            <!-- 用例编辑器 -->
+            <a href="/editor" class="block">
+                <div class="bg-white rounded-xl shadow-md p-6 card-hover transition-all duration-300 h-full">
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-edit text-blue-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">用例编辑器</h3>
+                    <p class="text-gray-600 text-sm">
+                        可视化创建测试用例，选择操作、元素、填写数据，一键生成Excel和Playwright脚本
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded">可视化编辑</span>
+                        <span class="px-2 py-1 bg-green-50 text-green-700 text-xs rounded">自动生成</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 对比转换 -->
+            <a href="/compare" class="block">
+                <div class="bg-white rounded-xl shadow-md p-6 card-hover transition-all duration-300 h-full">
+                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-exchange-alt text-purple-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">对比转换</h3>
+                    <p class="text-gray-600 text-sm">
+                        导入非标准Excel用例，AI智能转换为标准格式，并排对比查看差异
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="px-2 py-1 bg-purple-50 text-purple-700 text-xs rounded">AI转换</span>
+                        <span class="px-2 py-1 bg-orange-50 text-orange-700 text-xs rounded">差异对比</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 资产管理 -->
+            <a href="/assets" class="block">
+                <div class="bg-white rounded-xl shadow-md p-6 card-hover transition-all duration-300 h-full">
+                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-database text-green-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">资产管理</h3>
+                    <p class="text-gray-600 text-sm">
+                        管理页面元素、操作动作、测试数据，查看和编辑配置文件
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="px-2 py-1 bg-green-50 text-green-700 text-xs rounded">元素定位</span>
+                        <span class="px-2 py-1 bg-yellow-50 text-yellow-700 text-xs rounded">操作模板</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- 资产统计 -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8" x-show="summary">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-chart-bar mr-2 text-indigo-600"></i>资产统计
+            </h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-blue-50 rounded-lg p-4 text-center">
+                    <div class="text-3xl font-bold text-blue-600" x-text="summary?.pages || 0"></div>
+                    <div class="text-sm text-gray-600">页面数量</div>
+                </div>
+                <div class="bg-green-50 rounded-lg p-4 text-center">
+                    <div class="text-3xl font-bold text-green-600" x-text="summary?.elements || 0"></div>
+                    <div class="text-sm text-gray-600">元素数量</div>
+                </div>
+                <div class="bg-purple-50 rounded-lg p-4 text-center">
+                    <div class="text-3xl font-bold text-purple-600" x-text="summary?.actions || 0"></div>
+                    <div class="text-sm text-gray-600">操作数量</div>
+                </div>
+                <div class="bg-orange-50 rounded-lg p-4 text-center">
+                    <div class="text-3xl font-bold text-orange-600" x-text="summary?.action_categories?.length || 0"></div>
+                    <div class="text-sm text-gray-600">操作类别</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 快速开始 -->
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-rocket mr-2 text-indigo-600"></i>快速开始
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="font-medium text-gray-800 mb-2">1. 创建新用例</h3>
+                    <p class="text-gray-600 text-sm mb-3">
+                        使用可视化编辑器创建测试用例，选择预定义的操作和元素
+                    </p>
+                    <a href="/editor" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                        <i class="fas fa-plus mr-2"></i>创建用例
+                    </a>
+                </div>
+                <div>
+                    <h3 class="font-medium text-gray-800 mb-2">2. 转换已有用例</h3>
+                    <p class="text-gray-600 text-sm mb-3">
+                        上传已有的Excel用例文件，AI智能转换为标准格式
+                    </p>
+                    <a href="/compare" class="inline-flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">
+                        <i class="fas fa-upload mr-2"></i>上传转换
+                    </a>
+                </div>
+            </div>
+            
+            <!-- 下载模板 -->
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                <h3 class="font-medium text-gray-800 mb-2">下载模板</h3>
+                <button @click="downloadTemplate()" 
+                        class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+                    <i class="fas fa-download mr-2"></i>下载标准用例模板
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-gray-400">
+                结构化测试用例转换器 v1.0 | 
+                <a href="/docs" class="text-blue-400 hover:text-blue-300">API文档</a>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        function homeApp() {
+            return {
+                summary: null,
+                
+                async init() {
+                    await this.loadSummary();
+                },
+                
+                async loadSummary() {
+                    try {
+                        const response = await fetch('/api/assets/summary');
+                        const data = await response.json();
+                        if (data.success) {
+                            this.summary = data.summary;
+                        }
+                    } catch (error) {
+                        console.error('加载资产统计失败:', error);
+                    }
+                },
+                
+                async downloadTemplate() {
+                    window.location.href = '/api/convert/download-template';
+                }
+            };
+        }
+    </script>
+</body>
+</html>

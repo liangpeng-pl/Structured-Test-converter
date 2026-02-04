@@ -1,0 +1,107 @@
+# 操作语义库 - 业务动作 ↔ Playwright代码映射
+actions:
+  input.text:
+    desc: "输入文本"
+    params: ["locator", "value"]
+    code_template: "page.fill('{{locator}}', '{{value}}')"
+    compatible_types: ["input", "textarea"]
+  
+  input.press:
+    desc: "输入文本并按键"
+    params: ["locator", "value", "key"]
+    code_template: "page.locator('{{locator}}').fill('{{value}}'); page.locator('{{locator}}').press('{{key}}')"
+    compatible_types: ["input", "textarea"]
+  
+  click.button:
+    desc: "点击按钮"
+    params: ["locator"]
+    code_template: "page.click('{{locator}}')"
+    compatible_types: ["button", "a", "div"]
+  
+  assert.text:
+    desc: "断言文本内容"
+    params: ["locator", "expected"]
+    code_template: "expect(page.locator('{{locator}}')).to_have_text('{{expected}}')"
+    compatible_types: ["*"]
+  
+  assert.contain:
+    desc: "断言包含文本"
+    params: ["locator", "expected"]
+    code_template: "expect(page.locator('{{locator}}')).to_contain_text('{{expected}}')"
+    compatible_types: ["*"]
+  
+  assert.visible:
+    desc: "断言元素可见"
+    params: ["locator"]
+    code_template: "expect(page.locator('{{locator}}')).to_be_visible()"
+    compatible_types: ["*"]
+  
+  assert.count:
+    desc: "断言元素数量"
+    params: ["locator", "count"]
+    code_template: "expect(page.locator('{{locator}}')).to_have_count({{count}})"
+    compatible_types: ["*"]
+  
+  navigate.to:
+    desc: "导航到页面"
+    params: ["url"]
+    code_template: "page.goto('{{url}}')"
+    compatible_types: ["page"]
+  
+  wait.for:
+    desc: "等待元素出现"
+    params: ["locator", "timeout=3000"]
+    code_template: "page.wait_for_selector('{{locator}}', timeout={{timeout}})"
+    compatible_types: ["*"]
+  
+  wait.timeout:
+    desc: "等待指定时间"
+    params: ["timeout"]
+    code_template: "page.wait_for_timeout({{timeout}})"
+    compatible_types: ["*"]
+
+# 蓝鲸权限中心专用操作
+iam_actions:
+  login.blueking:
+    desc: "登录蓝鲸权限中心"
+    params: ["username", "password"]
+    code_template: |
+      page.fill("[data-test='username']", "{{username}}")
+      page.fill("[data-test='password']", "{{password}}")
+      page.click("button:has-text('登录')")
+      page.wait_for_url("**/iam/**")
+    compatible_types: ["page"]
+  
+  navigate.permission_center:
+    desc: "导航到权限中心"
+    params: []
+    code_template: |
+      page.click("text=权限中心")
+      page.wait_for_load_state('networkidle')
+    compatible_types: ["page"]
+  
+  navigate.management_space:
+    desc: "导航到管理空间"  
+    params: []
+    code_template: |
+      page.click("text=管理空间")
+      page.wait_for_load_state('networkidle')
+    compatible_types: ["page"]
+  
+  switch.language:
+    desc: "切换语言"
+    params: ["language"]
+    code_template: |
+      page.click(".language-switcher")
+      page.click("text={{language}}")
+      page.wait_for_load_state('networkidle')
+    compatible_types: ["page"]
+  
+  search.item:
+    desc: "搜索项目"
+    params: ["keyword"]
+    code_template: |
+      page.fill("input[placeholder*='搜索']", "{{keyword}}")
+      page.press("input[placeholder*='搜索']", "Enter")
+      page.wait_for_load_state('networkidle')
+    compatible_types: ["page"]

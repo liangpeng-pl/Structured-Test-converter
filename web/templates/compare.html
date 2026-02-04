@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>对比转换 - 结构化测试用例转换器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        [x-cloak] { display: none !important; }
+        .diff-added { background-color: #d4edda; }
+        .diff-removed { background-color: #f8d7da; }
+        .diff-modified { background-color: #fff3cd; }
+        .table-scroll { max-height: 400px; overflow-y: auto; }
+        .drop-zone { transition: all 0.3s ease; }
+        .drop-zone.drag-over { background-color: #e0e7ff; border-color: #4f46e5; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 导航栏 -->
+    <nav class="bg-purple-700 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-exchange-alt text-2xl mr-3"></i>
+                    <span class="font-bold text-xl">对比转换</span>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="/" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-white/20">首页</a>
+                    <a href="/editor" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-white/20">用例编辑器</a>
+                    <a href="/compare" class="px-3 py-2 rounded-md text-sm font-medium bg-white/20">对比转换</a>
+                    <a href="/assets" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-white/20">资产管理</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="max-w-7xl mx-auto px-4 py-8" x-data="compareApp()" x-init="init()">
+        <!-- 标题 -->
+        <h1 class="text-3xl font-bold text-gray-900 mb-6 flex items-center">
+            <i class="fas fa-exchange-alt mr-3 text-purple-600"></i>
+            Excel用例导入与转换对比
+        </h1>
+
+        <!-- 步骤说明 -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-info-circle mr-2 text-blue-500"></i>使用流程
+            </h2>
+            <div class="flex flex-wrap gap-4">
+                <div class="flex items-center">
+                    <span class="w-8 h-8 bg-purple-100 text-purple-700 rounded-full flex items-center justify-center font-bold mr-2">1</span>
+                    <span class="text-gray-700">上传原始Excel</span>
+                </div>
+                <i class="fas fa-arrow-right text-gray-400 self-center"></i>
+                <div class="flex items-center">
+                    <span class="w-8 h-8 bg-purple-100 text-purple-700 rounded-full flex items-center justify-center font-bold mr-2">2</span>
+                    <span class="text-gray-700">AI智能转换</span>
+                </div>
+                <i class="fas fa-arrow-right text-gray-400 self-center"></i>
+                <div class="flex items-center">
+                    <span class="w-8 h-8 bg-purple-100 text-purple-700 rounded-full flex items-center justify-center font-bold mr-2">3</span>
+                    <span class="text-gray-700">并排对比查看</span>
+                </div>
+                <i class="fas fa-arrow-right text-gray-400 self-center"></i>
+                <div class="flex items-center">
+                    <span class="w-8 h-8 bg-purple-100 text-purple-700 rounded-full flex items-center justify-center font-bold mr-2">4</span>
+                    <span class="text-gray-700">下载结构化Excel</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 上传区域 -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-upload mr-2 text-purple-600"></i>上传原始Excel文件
+            </h2>
+            
+            <div class="drop-zone border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer"
+                 @dragover.prevent="$el.classList.add('drag-over')"
+                 @dragleave.prevent="$el.classList.remove('drag-over')"
+                 @drop.prevent="handleDrop($event)"
+                 @click="$refs.fileInput.click()">
+                <input type="file" x-ref="fileInput" class="hidden" accept=".xlsx,.xls,.csv" @change="handleFileSelect($event)">
+                <i class="fas fa-cloud-upload-alt text-5xl text-gray-400 mb-4"></i>
+                <p class="text-gray-600 mb-2">拖拽文件到此处，或点击选择文件</p>
+                <p class="text-gray-400 text-sm">支持 .xlsx, .xls, .csv 格式</p>
+            </div>
+
+            <!-- 已选文件 -->
+            <template x-if="selectedFile">
+                <div class="mt-4 p-4 bg-gray-50 rounded-lg flex items-center justify-between">
+                    <div class="flex items-center">
+                        <i class="fas fa-file-excel text-green-600 text-2xl mr-3"></i>
+                        <div>
+                            <div class="font-medium text-gray-800" x-text="selectedFile.name"></div>
+                            <div class="text-sm text-gray-500" x-text="formatFileSize(selectedFile.size)"></div>
+                        </div>
+                    </div>
+                    <button @click="clearFile()" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </template>
+
+            <!-- 转换选项 -->
+            <div class="mt-6 flex flex-wrap items-center gap-4">
+                <label class="flex items-center">
+                    <input type="checkbox" x-model="useAI" class="mr-2 h-4 w-4 text-purple-600 rounded">
+                    <span class="text-gray-700">使用AI智能转换</span>
+                </label>
+                <button @click="uploadAndConvert()" 
+                        :disabled="!selectedFile || loading"
+                        class="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center">
+                    <template x-if="loading">
+                        <i class="fas fa-spinner fa-spin mr-2"></i>
+                    </template>
+                    <template x-if="!loading">
+                        <i class="fas fa-magic mr-2"></i>
+                    </template>
+                    <span x-text="loading ? '转换中...' : '开始转换'"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 分析结果 -->
+        <template x-if="analysisResult">
+            <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                    <i class="fas fa-chart-bar mr-2 text-blue-600"></i>格式分析结果
+                </h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                    <div class="bg-blue-50 rounded-lg p-4">
+                        <div class="text-2xl font-bold text-blue-600" x-text="analysisResult.analysis?.row_count || 0"></div>
+                        <div class="text-sm text-gray-600">数据行数</div>
+                    </div>
+                    <div class="bg-green-50 rounded-lg p-4">
+                        <div class="text-2xl font-bold text-green-600" x-text="analysisResult.columns?.length || 0"></div>
+                        <div class="text-sm text-gray-600">列数</div>
+                    </div>
+                    <div class="rounded-lg p-4" :class="analysisResult.analysis?.is_standard ? 'bg-green-50' : 'bg-yellow-50'">
+                        <div class="text-2xl font-bold" :class="analysisResult.analysis?.is_standard ? 'text-green-600' : 'text-yellow-600'" 
+                             x-text="analysisResult.analysis?.is_standard ? '是' : '否'"></div>
+                        <div class="text-sm text-gray-600">标准格式</div>
+                    </div>
+                    <div class="bg-purple-50 rounded-lg p-4">
+                        <div class="text-2xl font-bold text-purple-600" x-text="analysisResult.analysis?.missing_columns?.length || 0"></div>
+                        <div class="text-sm text-gray-600">缺失标准列</div>
+                    </div>
+                </div>
+                
+                <!-- 缺失列详情 -->
+                <template x-if="analysisResult.analysis?.missing_columns?.length">
+                    <div class="mt-4">
+                        <div class="text-sm font-medium text-gray-700 mb-2">缺失的标准列：</div>
+                        <div class="flex flex-wrap gap-2">
+                            <template x-for="col in analysisResult.analysis.missing_columns" :key="col">
+                                <span class="px-2 py-1 bg-red-100 text-red-700 rounded text-sm" x-text="col"></span>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- 列映射建议 -->
+                <template x-if="analysisResult.analysis?.column_mapping">
+                    <div class="mt-4">
+                        <div class="text-sm font-medium text-gray-700 mb-2">建议的列映射：</div>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm">
+                            <template x-for="(source, target) in analysisResult.analysis.column_mapping" :key="target">
+                                <div class="flex items-center">
+                                    <span class="text-gray-600" x-text="target"></span>
+                                    <i class="fas fa-arrow-left mx-2 text-gray-400"></i>
+                                    <span class="text-blue-600 font-medium" x-text="source"></span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+
+        <!-- 对比结果 -->
+        <template x-if="conversionResult">
+            <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold text-gray-900">
+                        <i class="fas fa-columns mr-2 text-purple-600"></i>转换结果对比
+                    </h2>
+                    <div class="flex gap-2">
+                        <button @click="downloadConverted()" 
+                                class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition flex items-center">
+                            <i class="fas fa-download mr-2"></i>下载结构化Excel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 转换统计 -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-blue-50 rounded-lg p-3 text-center">
+                        <div class="text-xl font-bold text-blue-600" x-text="originalData.length"></div>
+                        <div class="text-xs text-gray-600">原始行数</div>
+                    </div>
+                    <div class="bg-green-50 rounded-lg p-3 text-center">
+                        <div class="text-xl font-bold text-green-600" x-text="convertedData.length"></div>
+                        <div class="text-xs text-gray-600">转换后行数</div>
+                    </div>
+                    <div class="bg-purple-50 rounded-lg p-3 text-center">
+                        <div class="text-xl font-bold text-purple-600" x-text="originalColumns.length"></div>
+                        <div class="text-xs text-gray-600">原始列数</div>
+                    </div>
+                    <div class="bg-indigo-50 rounded-lg p-3 text-center">
+                        <div class="text-xl font-bold text-indigo-600" x-text="convertedColumns.length"></div>
+                        <div class="text-xs text-gray-600">标准列数</div>
+                    </div>
+                </div>
+
+                <!-- 并排对比表格 -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- 原始数据 -->
+                    <div>
+                        <h3 class="font-medium text-gray-800 mb-2 flex items-center">
+                            <i class="fas fa-file-alt mr-2 text-gray-500"></i>原始数据
+                        </h3>
+                        <div class="border rounded-lg overflow-hidden">
+                            <div class="table-scroll">
+                                <table class="w-full text-sm">
+                                    <thead class="bg-gray-100 sticky top-0">
+                                        <tr>
+                                            <template x-for="col in originalColumns" :key="col">
+                                                <th class="px-3 py-2 text-left font-medium text-gray-700 whitespace-nowrap" x-text="col"></th>
+                                            </template>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="(row, idx) in originalData.slice(0, 20)" :key="idx">
+                                            <tr class="border-t hover:bg-gray-50">
+                                                <template x-for="col in originalColumns" :key="col">
+                                                    <td class="px-3 py-2 text-gray-600 whitespace-nowrap" x-text="row[col] || '-'"></td>
+                                                </template>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="bg-gray-50 px-3 py-2 text-xs text-gray-500" x-show="originalData.length > 20">
+                                显示前20行，共 <span x-text="originalData.length"></span> 行
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 转换后数据 -->
+                    <div>
+                        <h3 class="font-medium text-gray-800 mb-2 flex items-center">
+                            <i class="fas fa-file-excel mr-2 text-green-500"></i>结构化数据
+                        </h3>
+                        <div class="border rounded-lg overflow-hidden">
+                            <div class="table-scroll">
+                                <table class="w-full text-sm">
+                                    <thead class="bg-green-50 sticky top-0">
+                                        <tr>
+                                            <template x-for="col in convertedColumns" :key="col">
+                                                <th class="px-3 py-2 text-left font-medium text-gray-700 whitespace-nowrap" x-text="col"></th>
+                                            </template>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="(row, idx) in convertedData.slice(0, 20)" :key="idx">
+                                            <tr class="border-t hover:bg-gray-50">
+                                                <template x-for="col in convertedColumns" :key="col">
+                                                    <td class="px-3 py-2 text-gray-600 whitespace-nowrap" x-text="row[col] || '-'"></td>
+                                                </template>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="bg-gray-50 px-3 py-2 text-xs text-gray-500" x-show="convertedData.length > 20">
+                                显示前20行，共 <span x-text="convertedData.length"></span> 行
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- 错误提示 -->
+        <template x-if="errorMessage">
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-8">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-circle text-red-500 mr-3"></i>
+                    <span class="text-red-700" x-text="errorMessage"></span>
+                </div>
+            </div>
+        </template>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-gray-400">
+                结构化测试用例转换器 v1.0 | 
+                <a href="/docs" class="text-blue-400 hover:text-blue-300">API文档</a>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        function compareApp() {
+            return {
+                selectedFile: null,
+                useAI: true,
+                loading: false,
+                errorMessage: null,
+                analysisResult: null,
+                conversionResult: null,
+                originalData: [],
+                convertedData: [],
+                originalColumns: [],
+                convertedColumns: [],
+                downloadPath: null,
+
+                init() {
+                    // 初始化
+                },
+
+                handleDrop(e) {
+                    e.target.classList.remove('drag-over');
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        this.selectedFile = files[0];
+                        this.resetResults();
+                    }
+                },
+
+                handleFileSelect(e) {
+                    const files = e.target.files;
+                    if (files.length > 0) {
+                        this.selectedFile = files[0];
+                        this.resetResults();
+                    }
+                },
+
+                clearFile() {
+                    this.selectedFile = null;
+                    this.resetResults();
+                },
+
+                resetResults() {
+                    this.analysisResult = null;
+                    this.conversionResult = null;
+                    this.originalData = [];
+                    this.convertedData = [];
+                    this.originalColumns = [];
+                    this.convertedColumns = [];
+                    this.errorMessage = null;
+                    this.downloadPath = null;
+                },
+
+                formatFileSize(bytes) {
+                    if (bytes < 1024) return bytes + ' B';
+                    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+                    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+                },
+
+                async uploadAndConvert() {
+                    if (!this.selectedFile) return;
+
+                    this.loading = true;
+                    this.errorMessage = null;
+
+                    try {
+                        // 一步完成：上传、分析并转换
+                        const formData = new FormData();
+                        formData.append('file', this.selectedFile);
+                        formData.append('convert_format', 'excel'); // 转换为标准Excel格式
+
+                        const response = await fetch('/api/convert/upload-and-analyze', {
+                            method: 'POST',
+                            body: formData
+                        });
+                        
+                        const result = await response.json();
+
+                        if (!result.success) {
+                            throw new Error(result.error || '处理失败');
+                        }
+
+                        // 保存结果数据
+                        this.analysisResult = result;
+                        this.originalData = result.preview || [];
+                        this.originalColumns = result.columns || [];
+                        this.convertedData = result.converted_data || [];
+                        this.convertedColumns = ['用例ID', '用例名称', '模块', '前置条件', '步骤序号', '操作ID', '目标元素ID', '数据引用', '预期结果ID', '后置动作', '优先级', '是否自动化', '自动化名称', '实际结果', '备注'];
+                        this.downloadPath = result.download_url;
+                        
+                        // 设置转换结果（兼容原有代码）
+                        this.conversionResult = {
+                            success: true,
+                            download_path: result.download_url,
+                            converted_preview: result.converted_data
+                        };
+
+                        console.log('转换完成:', {
+                            原始数据行数: this.originalData.length,
+                            转换数据行数: this.convertedData.length,
+                            下载链接: this.downloadPath
+                        });
+
+                    } catch (error) {
+                        this.errorMessage = error.message || '操作失败，请重试';
+                        console.error('转换错误:', error);
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                downloadConverted() {
+                    if (this.downloadPath) {
+                        window.location.href = this.downloadPath;
+                    }
+                }
+            };
+        }
+    </script>
+</body>
+</html>
